@@ -177,3 +177,28 @@ To make sure the changes didn't break anything and that the code still works.
 Why should you scan the code again after fixing an issue?
 
 To check that the issue is gone and that no new problems were introduced.
+
+
+
+
+# Week 13 - A React Frontend for Your Library API
+
+## Exercise 1 - Create the client with Vite
+
+### Question 1
+
+The project has two package.json files because the frontend
+and backend have different dependencies and scripts.
+
+Installing React in the API's package.json would mix frontend
+and backend dependencies. It would not necessarily break
+the API, but React would be installed in the wrong project.
+
+### Question 2
+
+Vite starts a development server and watches for changes
+in the frontend code.
+
+When I changed the heading in App.tsx from "Get started"
+to "Library", the browser updated automatically without
+a manual refresh. This is called Hot Module Replacement (HMR).
