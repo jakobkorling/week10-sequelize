@@ -172,6 +172,18 @@ async function startServer() {
   }
 }
 
+app.get("/authors", async (req, res) => {
+  try {
+    const authors = await Author.findAll();
+
+    res.json(authors);
+  } catch (error) {
+    reportError(error, "authors");
+    console.error("Error fetching authors:", error);
+    res.status(500).json({ error: "Failed to fetch authors" });
+  }
+});
+
 app.post("/authors", async (req, res) => {
   try {
     const { name } = req.body;
