@@ -234,3 +234,30 @@ not return a separate total property.
 
 I can get the number of books using response.data.length.
 The author's name is available in book.author.name.
+
+
+## Exercise 3 - Show the books on the page
+
+### Question 1
+
+React needs a key on every list item to identify which
+items have been added, removed or changed.
+
+Using book.id is better than using the index because
+the ID stays the same even when a book is deleted.
+The index can change when the list changes, which
+can cause React to reuse the wrong list item.
+
+### Question 2
+
+useState stores the books and authors in the component.
+When the state is updated, React renders the component
+again with the new data.
+
+useEffect fetches the books and authors from the API
+when the component mounts.
+
+Without the empty dependency array, useEffect would
+run after every render. Since fetching data updates
+the state, this could cause an infinite loop of
+API requests and re-renders.
