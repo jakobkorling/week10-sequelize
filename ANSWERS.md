@@ -201,4 +201,36 @@ in the frontend code.
 
 When I changed the heading in App.tsx from "Get started"
 to "Library", the browser updated automatically without
-a manual refresh. This is called Hot Module Replacement (HMR).
+
+## Exercise 2 - Fetch the books and fix CORS
+
+### Question 1
+
+CORS stands for Cross-Origin Resource Sharing.
+It controls which origins are allowed to access an API
+response in the browser.
+
+The browser blocked the request because the frontend
+runs on port 5173 and the backend runs on port 3000.
+The backend did not allow the frontend's origin.
+
+The same request works in Postman because Postman
+does not enforce the browser's CORS policy.
+
+### Question 2
+
+We specify http://localhost:5173 because we only want
+to allow our frontend origin to read API responses
+through the browser.
+
+When the frontend is deployed online, we need to
+change the allowed origin to the frontend's new URL.
+
+### Response structure
+
+In my API, response.data contains the array of books.
+Unlike the example in the assignment, my API does
+not return a separate total property.
+
+I can get the number of books using response.data.length.
+The author's name is available in book.author.name.

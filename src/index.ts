@@ -8,11 +8,16 @@ import { Author } from "./models/Author.js";
 import { Member } from "./models/Member.js";
 import { Loan } from "./models/Loan.js";
 import { reportError } from "./utils/reportError.js";
+import cors from "cors";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json());
+
+app.use(cors({
+  origin: "http://localhost:5173",
+}));
 
 app.get("/", (req, res) => {
   res.json({ message: "Week 10 Sequelize API is running!" });
