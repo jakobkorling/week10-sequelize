@@ -299,3 +299,38 @@ the backend rejects, or the other way around.
 
 One solution would be to create a shared validation module
 that both the frontend and backend can import.
+
+## Exercise 5 – Delete a book with DELETE
+
+### Question 1
+
+Explain what books.filter((book) => book.id !== id) does,
+step by step. Why do we make a new array instead of
+removing the book from the old one?
+
+The filter method goes through every book in the array
+and compares its ID with the ID of the deleted book.
+It keeps all books except the one with the matching ID.
+
+This creates a new array without modifying the original
+one. React state should not be mutated directly.
+Creating a new array allows React to detect the change
+and update the page.
+
+### Question 2
+
+What happened when you deleted a book with a loan,
+and why? What should the user see on the page in that case?
+
+When I deleted The Hobbit, both its active loan and
+its previous returned loan were also deleted.
+
+I checked the PostgreSQL database and confirmed that
+the foreign key uses ON DELETE CASCADE. This means
+that related loans are automatically deleted when
+a book is deleted.
+
+In a real library system, the user should receive an
+error message explaining that a book with an active
+loan cannot be deleted. The loan history should also
+be preserved.

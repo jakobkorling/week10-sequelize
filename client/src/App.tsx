@@ -77,6 +77,20 @@ function App() {
     setAuthorId("");
   }
 
+  async function handleDelete(id: number) {
+  const confirmed = window.confirm("Are you sure?");
+
+  if (!confirmed) {
+    return;
+  }
+
+  await axios.delete(`http://localhost:3000/books/${id}`);
+
+  setBooks((previousBooks) =>
+    previousBooks.filter((book) => book.id !== id)
+  );
+}
+
   return (
     <div>
       <h1>Library</h1>
@@ -163,6 +177,10 @@ function App() {
           <li key={book.id}>
             {book.title} by {book.author?.name} ({book.publishedYear})
             - {book.genre}
+
+            <button onClick={() => handleDelete(book.id)}>
+              Delete
+            </button>
           </li>
         ))}
       </ul>
