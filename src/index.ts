@@ -9,6 +9,7 @@ import { Member } from "./models/Member.js";
 import { Loan } from "./models/Loan.js";
 import { reportError } from "./utils/reportError.js";
 import cors from "cors";
+import { bookSchema } from "./schemas.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -127,7 +128,16 @@ app.delete("/books/:id", async (req, res) => {
 
 app.post("/books", async (req, res) => {
   try {
-    const { title, authorId, publishedYear } = req.body;
+    const result = bookSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        error: "Validation failed",
+        details: result.error.issues,
+      });
+    }
+
+    const { title, genre, authorId, publishedYear } = result.data;
 
     const author = await Author.findByPk(authorId);
 
@@ -137,6 +147,7 @@ app.post("/books", async (req, res) => {
 
     const book = await Book.create({
       title,
+      genre,
       authorId,
       publishedYear,
     });

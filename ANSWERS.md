@@ -236,6 +236,8 @@ I can get the number of books using response.data.length.
 The author's name is available in book.author.name.
 
 
+
+
 ## Exercise 3 - Show the books on the page
 
 ### Question 1
@@ -261,3 +263,39 @@ Without the empty dependency array, useEffect would
 run after every render. Since fetching data updates
 the state, this could cause an infinite loop of
 API requests and re-renders.
+
+## Exercise 4 – Add a book with POST
+
+### Question 1
+
+What does event.preventDefault() do? Remove it and test.
+What happens, and why?
+
+event.preventDefault() prevents the browser from performing
+its default form submission. Without it, the browser reloads
+or navigates away from the page, which can interrupt the
+API request and reset the React state.
+
+### Question 2
+
+Why does the dropdown use the author's id as value and not
+the name? What could go wrong if the user typed the author_id
+by hand?
+
+The author's ID is unique, while multiple authors can have
+the same name. If the user entered the ID manually, they
+could enter an invalid ID or select the wrong author.
+The dropdown makes it easier to select an existing author.
+
+### Question 3
+
+What could go wrong if someone changes one schema and
+forgets the other? Can you think of a way to keep them
+in one place?
+
+The frontend and backend could have different validation
+rules. This could cause the frontend to accept data that
+the backend rejects, or the other way around.
+
+One solution would be to create a shared validation module
+that both the frontend and backend can import.

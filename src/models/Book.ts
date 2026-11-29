@@ -4,6 +4,7 @@ import { sequelize } from "../sequelize.js";
 export class Book extends Model {
   declare id: number;
   declare title: string;
+  declare genre: string;
   declare authorId: number;
   declare publishedYear: number;
 }
@@ -18,6 +19,14 @@ Book.init(
     title: {
     type: DataTypes.STRING,
     allowNull: false,
+    validate: {
+        notEmpty: true,
+    },
+    },
+    genre: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: "Unknown",
     validate: {
         notEmpty: true,
     },
