@@ -9,7 +9,7 @@ import { Member } from "./models/Member.js";
 import { Loan } from "./models/Loan.js";
 import { reportError } from "./utils/reportError.js";
 import cors from "cors";
-import { bookSchema } from "./schemas.js";
+import { bookSchema, idParamSchema } from "./schemas.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -70,14 +70,38 @@ app.get("/books/:id", async (req, res) => {
 });
 
 app.put("/books/:id", async (req, res) => {
+  Sentry.addBreadcrumb({
+    category: "books",
+    message: "Updating book",
+    level: "info",
+  });
+
   try {
-    const book = await Book.findByPk(req.params.id);
+    const paramsResult = idParamSchema.safeParse(req.params);
+    const bodyResult = bookSchema.safeParse(req.body);
+
+    if (!paramsResult.success) {
+      return res.status(400).json({
+        error: "Invalid book ID",
+        details: paramsResult.error.issues,
+      });
+    }
+
+    if (!bodyResult.success) {
+      return res.status(400).json({
+        error: "Validation failed",
+        details: bodyResult.error.issues,
+      });
+    }
+
+    const { id } = paramsResult.data;
+    const { title, genre, authorId, publishedYear } = bodyResult.data;
+
+    const book = await Book.findByPk(id);
 
     if (!book) {
       return res.status(404).json({ error: "Book not found" });
     }
-
-    const { title, authorId, publishedYear } = req.body;
 
     const author = await Author.findByPk(authorId);
 
@@ -85,16 +109,14 @@ app.put("/books/:id", async (req, res) => {
       return res.status(404).json({ error: "Author not found" });
     }
 
-    book.set({
+    await book.update({
       title,
+      genre,
       authorId,
       publishedYear,
     });
 
-    await book.validate();
-    await book.save();
-
-    res.json(book);
+    return res.status(200).json(book);
   } catch (error) {
     if (error instanceof ValidationError) {
       return res.status(400).json({
@@ -102,6 +124,7 @@ app.put("/books/:id", async (req, res) => {
         details: error.errors.map((err) => err.message),
       });
     }
+
     reportError(error, "books");
     console.error("Error updating book:", error);
     res.status(500).json({ error: "Failed to update book" });

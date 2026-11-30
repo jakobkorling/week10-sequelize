@@ -27,6 +27,13 @@ function App() {
   const [publishedYear, setPublishedYear] = useState("");
   const [authorId, setAuthorId] = useState("");
 
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const [editTitle, setEditTitle] = useState("");
+  const [editGenre, setEditGenre] = useState("");
+  const [editPublishedYear, setEditPublishedYear] = useState("");
+  const [editAuthorId, setEditAuthorId] = useState("");
+
   const [errors, setErrors] = useState<
     Record<string, string[] | undefined>
   >({});
@@ -89,6 +96,39 @@ function App() {
   setBooks((previousBooks) =>
     previousBooks.filter((book) => book.id !== id)
   );
+}
+
+function handleEdit(book: Book) {
+  setEditingId(book.id);
+  setEditTitle(book.title);
+  setEditGenre(book.genre);
+  setEditPublishedYear(String(book.publishedYear));
+  setEditAuthorId(String(book.authorId));
+}
+
+async function handleSave(id: number) {
+  const result = bookFormSchema.safeParse({
+    title: editTitle,
+    genre: editGenre,
+    publishedYear: editPublishedYear,
+    authorId: editAuthorId,
+  });
+
+  if (!result.success) {
+    setErrors(z.flattenError(result.error).fieldErrors);
+    return;
+  }
+
+  setErrors({});
+
+  await axios.put(
+    `http://localhost:3000/books/${id}`,
+    result.data
+  );
+
+  await fetchBooks();
+
+  setEditingId(null);
 }
 
   return (
@@ -168,19 +208,64 @@ function App() {
         <button type="submit">Add book</button>
       </form>
 
-      <h2>Books</h2>
-
-      <p>Total books: {books.length}</p>
-
       <ul>
         {books.map((book) => (
           <li key={book.id}>
-            {book.title} by {book.author?.name} ({book.publishedYear})
-            - {book.genre}
+            {editingId === book.id ? (
+              <div>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(event) => setEditTitle(event.target.value)}
+                />
 
-            <button onClick={() => handleDelete(book.id)}>
-              Delete
-            </button>
+                <input
+                  type="text"
+                  value={editGenre}
+                  onChange={(event) => setEditGenre(event.target.value)}
+                />
+
+                <input
+                  type="number"
+                  value={editPublishedYear}
+                  onChange={(event) =>
+                    setEditPublishedYear(event.target.value)
+                  }
+                />
+
+                <select
+                  value={editAuthorId}
+                  onChange={(event) => setEditAuthorId(event.target.value)}
+                >
+                  {authors.map((author) => (
+                    <option key={author.id} value={author.id}>
+                      {author.name}
+                    </option>
+                  ))}
+                </select>
+
+                <button onClick={() => handleSave(book.id)}>
+                  Save
+                </button>
+
+                <button onClick={() => setEditingId(null)}>
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <>
+                {book.title} by {book.author?.name} ({book.publishedYear})
+                {" - "}{book.genre}
+
+                <button onClick={() => handleEdit(book)}>
+                  Edit
+                </button>
+
+                <button onClick={() => handleDelete(book.id)}>
+                  Delete
+                </button>
+              </>
+            )}
           </li>
         ))}
       </ul>

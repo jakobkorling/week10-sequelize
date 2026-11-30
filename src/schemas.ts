@@ -6,3 +6,7 @@ export const bookSchema = z.object({
   authorId: z.number().int().positive(),
   publishedYear: z.number().int().min(1).max(new Date().getFullYear()),
 });
+
+export const idParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});

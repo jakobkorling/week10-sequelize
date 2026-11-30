@@ -334,3 +334,33 @@ In a real library system, the user should receive an
 error message explaining that a book with an active
 loan cannot be deleted. The loan history should also
 be preserved.
+
+## Exercise 6 – Edit a book with PUT
+
+### Question 1
+
+What's the difference between PUT and PATCH?
+What happens with PUT if the client forgets to send genre?
+And with PATCH?
+
+PUT replaces all fields of a resource, while PATCH
+only updates the fields that are provided.
+
+If the client forgets to send genre in our PUT request,
+the API returns 400 Bad Request because genre is
+required by the Zod schema.
+
+With PATCH, the existing genre would remain unchanged.
+
+### Question 2
+
+Why does the edit form fit PUT better than PATCH?
+Can you think of a button on the page where PATCH
+would fit better?
+
+The edit form fits PUT because it contains all the
+book's fields and sends them together when saving.
+
+PATCH would be better for a button that only changes
+one field, for example a button that changes the
+genre of a book without updating its other fields.
